@@ -1,0 +1,6 @@
+#!/bin/sh
+
+bin_dir=$(dirname -- "$0") || exit 1
+architecture=$(uname -m) || exit 1
+
+exec "$bin_dir/$architecture/application_build_helper" "$@"
