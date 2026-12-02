@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+
+# 1. Tell Git to use SSH instead of GPG for signing
+git config --global gpg.format ssh
+
+# 2. Point Git to your public SSH key (replace with your key's filename if different)
+git config --global user.signingkey ~/.ssh/id_sign.pub
+
+# 3. Sign all commits automatically
+git config --global commit.gpgsign true
+
+# 4. (Optional) Sign all tags automatically
+git config --global tag.gpgsign true
+
+
+
+
+
