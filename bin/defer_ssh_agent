@@ -1,10 +1,24 @@
-#!/usr/bin/env bash
+#!/bin/sh
 
-if [ -f ~/.ssh/id_auth ]; then
-eval $(ssh-agent -s) > /dev/null
-ssh-add ~/.ssh/id_auth &> /dev/null
-#ssh-add ~/.ssh/id_sign &> /dev/null
+if [ -f "$HOME/.ssh/id_auth" ]; then
+   _ca2_ssh_status=0
+   ssh-add -l >/dev/null 2>&1 || _ca2_ssh_status=$?
+   if [ "$_ca2_ssh_status" -eq 2 ]; then
+      eval "$(ssh-agent -s)" >/dev/null 2>&1
+   fi
+   unset _ca2_ssh_status
+
+   _ca2_id_auth_key="$HOME/.ssh/id_auth"
+   if [ -f "$HOME/.ssh/id_auth.pub" ]; then
+      _ca2_id_auth_key="$HOME/.ssh/id_auth.pub"
+   fi
+   _ca2_id_auth_fp=$(ssh-keygen -lf "$_ca2_id_auth_key" 2>/dev/null | awk '{print $2}')
+   if [ -n "$_ca2_id_auth_fp" ]; then
+      if ! ssh-add -l 2>/dev/null | grep -Fq "$_ca2_id_auth_fp"; then
+         ssh-add "$HOME/.ssh/id_auth" >/dev/null 2>&1
+      fi
+   else
+      ssh-add "$HOME/.ssh/id_auth" >/dev/null 2>&1
+   fi
+   unset _ca2_id_auth_key _ca2_id_auth_fp
 fi
-
-
-
